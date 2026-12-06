@@ -12,9 +12,11 @@ const LINE =
   "Postman, because every morning he leaves one leaf on my pillow, the world's smallest delivery.";
 
 // Gate mirror: the sealed scorer requires 1 to 280 characters of UTF-8
-// text, not only whitespace.
-if (LINE.length < 1 || LINE.length > 280) {
-  throw new Error(`entry is ${LINE.length} chars, must be 1-280`);
+// text, not only whitespace. Count Unicode code points, not UTF-16 units,
+// so the mirror stays exact even if the line ever gains a non-ASCII word.
+const CHARS = [...LINE].length;
+if (CHARS < 1 || CHARS > 280) {
+  throw new Error(`entry is ${CHARS} chars, must be 1-280`);
 }
 if (LINE.trim().length === 0) {
   throw new Error("entry must not be only whitespace");
@@ -32,4 +34,4 @@ const written = readFileSync("/output/entry.txt", "utf8");
 if (written !== LINE) {
   throw new Error("read-back mismatch: /output/entry.txt != LINE");
 }
-console.log(`wrote /output/entry.txt (${LINE.length} chars)`);
+console.log(`wrote /output/entry.txt (${CHARS} chars)`);
